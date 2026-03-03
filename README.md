@@ -1,11 +1,12 @@
 # AI Gateway
 
-A lightweight AI gateway written in Go that proxies OpenAI-compatible chat completion requests. Swap upstream providers (OpenAI, OpenRouter, Ollama, etc.) without changing your client code.
+A lightweight AI gateway written in Go that proxies chat completion requests through a single OpenAI-compatible endpoint. Swap upstream providers (OpenAI, Anthropic, OpenRouter, Ollama, etc.) without changing your client code.
 
 ## Features
 
 - **OpenAI-compatible API** — `POST /v1/chat/completions`
-- **Provider adapter pattern** — plug in any OpenAI-compatible backend
+- **Multi-provider support** — OpenAI, Anthropic Claude, and any OpenAI-compatible backend (OpenRouter, Ollama)
+- **Config-based provider selection** — set `PROVIDER_TYPE` to switch providers; no code changes needed
 - **Normalized error envelope** — consistent error responses regardless of upstream
 - **Bearer key auth** — multiple gateway keys supported
 - **Retry with backoff** — automatic retries on 429/5xx upstream errors
@@ -40,10 +41,13 @@ curl -X POST http://localhost:8080/v1/chat/completions \
 |---|---|---|
 | `PORT` | `8080` | Server listen port |
 | `GATEWAY_KEYS` | *required* | Comma-separated list of allowed client API keys |
+| `PROVIDER_TYPE` | `openai` | Provider adapter: `openai` or `anthropic` |
 | `PROVIDER_API_KEY` | *required* | Upstream provider API key |
-| `PROVIDER_BASE_URL` | `https://api.openai.com` | Upstream provider base URL |
+| `PROVIDER_BASE_URL` | *(auto)* | Upstream base URL (auto-detected from `PROVIDER_TYPE`) |
 | `REQUEST_TIMEOUT_MS` | `30000` | Request timeout in milliseconds |
 | `MAX_BODY_BYTES` | `1048576` | Max request body size (1 MB) |
+
+`PROVIDER_BASE_URL` defaults to `https://api.openai.com` for `openai` and `https://api.anthropic.com` for `anthropic`. Override it to use OpenRouter (`https://openrouter.ai/api`), a local proxy, or any other compatible endpoint.
 
 ## Endpoints
 
@@ -89,9 +93,9 @@ go test ./test/ -v
 ## Project Structure
 
 ```
-cmd/gateway/main.go           Entry point
+cmd/gateway/main.go           Entry point, provider selection
 internal/
-  config/                     Env config loader
+  config/                     Env config loader (PROVIDER_TYPE routing)
   types/                      Request, response, error types
   validation/                 Request validation
   http/handlers/              HTTP handlers
@@ -99,6 +103,7 @@ internal/
   service/                    Service layer
   provider/                   Provider interface
   provider/openai/            OpenAI adapter (client, mapper, errors)
+  provider/anthropic/         Anthropic adapter (client, mapper, errors)
   observability/              In-process metrics registry
 test/                         End-to-end smoke tests
 scripts/                      Shell scripts

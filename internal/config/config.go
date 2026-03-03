@@ -10,10 +10,23 @@ import (
 	"github.com/joho/godotenv"
 )
 
+// Supported provider types.
+const (
+	ProviderOpenAI    = "openai"
+	ProviderAnthropic = "anthropic"
+)
+
+// Default base URLs per provider.
+var providerDefaultBaseURLs = map[string]string{
+	ProviderOpenAI:    "https://api.openai.com",
+	ProviderAnthropic: "https://api.anthropic.com",
+}
+
 // Config holds all gateway configuration loaded from environment variables.
 type Config struct {
 	Port             int
 	GatewayKeys      []string
+	ProviderType     string
 	ProviderAPIKey   string
 	ProviderBaseURL  string
 	RequestTimeoutMs int
@@ -27,11 +40,20 @@ func Load() *Config {
 	// env vars are set). Must run before any os.Getenv calls.
 	_ = godotenv.Load()
 
+	providerType := strings.ToLower(getEnvStr("PROVIDER_TYPE", ProviderOpenAI))
+
+	// Pick the base URL default based on provider type
+	baseURLDefault := providerDefaultBaseURLs[providerType]
+	if baseURLDefault == "" {
+		baseURLDefault = providerDefaultBaseURLs[ProviderOpenAI]
+	}
+
 	cfg := &Config{
 		Port:             getEnvInt("PORT", 8080),
 		GatewayKeys:      getEnvList("GATEWAY_KEYS", nil),
+		ProviderType:     providerType,
 		ProviderAPIKey:   os.Getenv("PROVIDER_API_KEY"),
-		ProviderBaseURL:  getEnvStr("PROVIDER_BASE_URL", "https://api.openai.com"),
+		ProviderBaseURL:  getEnvStr("PROVIDER_BASE_URL", baseURLDefault),
 		RequestTimeoutMs: getEnvInt("REQUEST_TIMEOUT_MS", 30000),
 		MaxBodyBytes:     getEnvInt("MAX_BODY_BYTES", 1048576),
 	}
@@ -43,6 +65,9 @@ func Load() *Config {
 	}
 	if cfg.ProviderAPIKey == "" {
 		errors = append(errors, "PROVIDER_API_KEY is required")
+	}
+	if providerType != ProviderOpenAI && providerType != ProviderAnthropic {
+		errors = append(errors, fmt.Sprintf("PROVIDER_TYPE must be %q or %q, got %q", ProviderOpenAI, ProviderAnthropic, providerType))
 	}
 
 	if len(errors) > 0 {
@@ -63,6 +88,7 @@ func (c *Config) LogRedacted() {
 	slog.Info("config loaded",
 		"port", c.Port,
 		"gateway_keys_count", len(c.GatewayKeys),
+		"provider_type", c.ProviderType,
 		"provider_base_url", c.ProviderBaseURL,
 		"provider_api_key", redactedKey,
 		"request_timeout_ms", c.RequestTimeoutMs,

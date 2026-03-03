@@ -13,6 +13,8 @@ import (
 	"github.com/stevenmolina22/ai-gateway/internal/http/handlers"
 	"github.com/stevenmolina22/ai-gateway/internal/http/middleware"
 	"github.com/stevenmolina22/ai-gateway/internal/observability"
+	"github.com/stevenmolina22/ai-gateway/internal/provider"
+	"github.com/stevenmolina22/ai-gateway/internal/provider/anthropic"
 	"github.com/stevenmolina22/ai-gateway/internal/provider/openai"
 	"github.com/stevenmolina22/ai-gateway/internal/service"
 	"github.com/stevenmolina22/ai-gateway/internal/types"
@@ -80,8 +82,14 @@ func main() {
 	app.Get("/metrics", metricsHandler.GetMetrics)
 
 	// --- Provider + Service wiring ---
-	openaiClient := openai.NewClient(cfg.ProviderBaseURL, cfg.ProviderAPIKey, cfg.RequestTimeoutMs, metrics)
-	chatSvc := service.NewChatService(openaiClient)
+	var p provider.Provider
+	switch cfg.ProviderType {
+	case config.ProviderAnthropic:
+		p = anthropic.NewClient(cfg.ProviderBaseURL, cfg.ProviderAPIKey, cfg.RequestTimeoutMs, metrics)
+	default:
+		p = openai.NewClient(cfg.ProviderBaseURL, cfg.ProviderAPIKey, cfg.RequestTimeoutMs, metrics)
+	}
+	chatSvc := service.NewChatService(p)
 
 	// --- Authed API routes ---
 	api := app.Group("/v1", middleware.Auth(cfg.GatewayKeys))

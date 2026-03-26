@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 // HealthHandler handles health and readiness endpoints.
@@ -22,13 +22,13 @@ func NewHealthHandler(providerBaseURL string) *HealthHandler {
 }
 
 // Liveness always returns 200. Used by load balancers / k8s probes.
-func (h *HealthHandler) Liveness(c *fiber.Ctx) error {
+func (h *HealthHandler) Liveness(c fiber.Ctx) error {
 	return c.JSON(fiber.Map{"status": "ok"})
 }
 
 // Readiness checks that the gateway is configured and ready to serve traffic.
 // It makes a quick HEAD request to the provider to verify reachability.
-func (h *HealthHandler) Readiness(c *fiber.Ctx) error {
+func (h *HealthHandler) Readiness(c fiber.Ctx) error {
 	checks := fiber.Map{
 		"config": "ok",
 	}
@@ -60,7 +60,7 @@ func NewMetricsHandler(snapshot func() map[string]any) *MetricsHandler {
 }
 
 // GetMetrics returns the current metrics as JSON.
-func (h *MetricsHandler) GetMetrics(c *fiber.Ctx) error {
+func (h *MetricsHandler) GetMetrics(c fiber.Ctx) error {
 	return c.JSON(h.snapshot())
 }
 

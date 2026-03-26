@@ -3,18 +3,14 @@ package test
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/middleware/requestid"
-	"github.com/gofiber/fiber/v2/middleware/timeout"
-	"github.com/stevenmolina22/ai-gateway/internal/http/handlers"
-	"github.com/stevenmolina22/ai-gateway/internal/http/middleware"
+	"github.com/gofiber/fiber/v3"
+	"github.com/stevenmolina22/ai-gateway/internal/http/router"
 	"github.com/stevenmolina22/ai-gateway/internal/observability"
 	"github.com/stevenmolina22/ai-gateway/internal/provider/openai"
 	"github.com/stevenmolina22/ai-gateway/internal/service"
@@ -28,59 +24,18 @@ func buildGateway(upstreamURL string) *fiber.App {
 	metrics := observability.NewMetrics(100)
 
 	app := fiber.New(fiber.Config{
-		BodyLimit:             1048576,
-		DisableStartupMessage: true,
-		ErrorHandler: func(c *fiber.Ctx, err error) error {
-			requestID, _ := c.Locals("requestid").(string)
-			if e, ok := err.(*fiber.Error); ok {
-				var gatewayErr *types.GatewayError
-				switch e.Code {
-				case fiber.StatusRequestEntityTooLarge:
-					gatewayErr = types.NewBodyTooLargeError()
-				case fiber.StatusRequestTimeout:
-					gatewayErr = types.NewRequestTimeoutError()
-				default:
-					gatewayErr = types.NewInternalError(e.Message)
-				}
-				return c.Status(gatewayErr.HTTPStatus).JSON(types.ErrorEnvelope{
-					Error:     gatewayErr,
-					RequestID: requestID,
-				})
-			}
-			gatewayErr := types.NewInternalError("internal server error")
-			return c.Status(gatewayErr.HTTPStatus).JSON(types.ErrorEnvelope{
-				Error:     gatewayErr,
-				RequestID: requestID,
-			})
-		},
+		BodyLimit:    1048576,
+		ErrorHandler: router.ErrorHandler,
 	})
-
-	app.Use(requestid.New())
-	app.Use(middleware.Recovery())
-	app.Use(middleware.Logger())
-	app.Use(middleware.Metrics(metrics))
-
-	healthHandler := handlers.NewHealthHandler(upstreamURL)
-	app.Get("/healthz", healthHandler.Liveness)
-	app.Get("/readyz", healthHandler.Readiness)
-
-	metricsHandler := handlers.NewMetricsHandler(metrics.Snapshot)
-	app.Get("/metrics", metricsHandler.GetMetrics)
 
 	openaiClient := openai.NewClient(upstreamURL, "fake-provider-key", 5000, metrics)
 	chatSvc := service.NewChatService(openaiClient)
-
-	api := app.Group("/v1", middleware.Auth([]string{testGatewayKey}))
-	chatHandler := handlers.NewChatHandler(chatSvc)
-	api.Post("/chat/completions", timeout.NewWithContext(chatHandler.CreateChatCompletion, 10*time.Second))
-
-	app.Use(func(c *fiber.Ctx) error {
-		requestID, _ := c.Locals("requestid").(string)
-		gatewayErr := types.NewNotFoundError(fmt.Sprintf("route not found: %s %s", c.Method(), c.Path()))
-		return c.Status(gatewayErr.HTTPStatus).JSON(types.ErrorEnvelope{
-			Error:     gatewayErr,
-			RequestID: requestID,
-		})
+	router.Register(app, router.Deps{
+		ProviderBaseURL: upstreamURL,
+		GatewayKeys:     []string{testGatewayKey},
+		RequestTimeout:  10 * time.Second,
+		Metrics:         metrics,
+		ChatService:     chatSvc,
 	})
 
 	return app
@@ -140,7 +95,7 @@ func TestSmoke_Liveness(t *testing.T) {
 	app := buildGateway(upstream.URL)
 
 	req := httptest.NewRequest("GET", "/healthz", nil)
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -161,7 +116,7 @@ func TestSmoke_Readiness(t *testing.T) {
 	app := buildGateway(upstream.URL)
 
 	req := httptest.NewRequest("GET", "/readyz", nil)
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,7 +135,7 @@ func TestSmoke_ChatCompletionSuccess(t *testing.T) {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+testGatewayKey)
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -208,7 +163,7 @@ func TestSmoke_Unauthorized(t *testing.T) {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer wrong-key")
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -233,7 +188,7 @@ func TestSmoke_ValidationError(t *testing.T) {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+testGatewayKey)
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -250,7 +205,7 @@ func TestSmoke_NotFound(t *testing.T) {
 	req := httptest.NewRequest("GET", "/v1/nonexistent", nil)
 	req.Header.Set("Authorization", "Bearer "+testGatewayKey)
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -274,11 +229,11 @@ func TestSmoke_Metrics(t *testing.T) {
 	chatReq := httptest.NewRequest("POST", "/v1/chat/completions", chatBody("gpt-4", "hello"))
 	chatReq.Header.Set("Content-Type", "application/json")
 	chatReq.Header.Set("Authorization", "Bearer "+testGatewayKey)
-	app.Test(chatReq, -1)
+	app.Test(chatReq, fiber.TestConfig{Timeout: 0})
 
 	// Now check /metrics
 	req := httptest.NewRequest("GET", "/metrics", nil)
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -309,7 +264,7 @@ func TestSmoke_RequestIDInErrorResponse(t *testing.T) {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+testGatewayKey)
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatal(err)
 	}

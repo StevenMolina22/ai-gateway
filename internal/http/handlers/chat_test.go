@@ -8,8 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/middleware/requestid"
+	"github.com/gofiber/fiber/v3"
+	"github.com/gofiber/fiber/v3/middleware/requestid"
 	"github.com/stevenmolina22/ai-gateway/internal/types"
 )
 
@@ -57,7 +57,7 @@ func TestChatHandler_Success(t *testing.T) {
 		makeBody("gpt-4", []types.Message{{Role: "user", Content: "hello"}}))
 	req.Header.Set("Content-Type", "application/json")
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatalf("app.Test: %v", err)
 	}
@@ -81,7 +81,7 @@ func TestChatHandler_InvalidJSON(t *testing.T) {
 		bytes.NewReader([]byte(`{not json`)))
 	req.Header.Set("Content-Type", "application/json")
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatalf("app.Test: %v", err)
 	}
@@ -105,7 +105,7 @@ func TestChatHandler_ValidationError(t *testing.T) {
 		makeBody("", []types.Message{{Role: "user", Content: "hello"}}))
 	req.Header.Set("Content-Type", "application/json")
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatalf("app.Test: %v", err)
 	}
@@ -130,7 +130,7 @@ func TestChatHandler_ServiceError(t *testing.T) {
 		makeBody("gpt-4", []types.Message{{Role: "user", Content: "hello"}}))
 	req.Header.Set("Content-Type", "application/json")
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatalf("app.Test: %v", err)
 	}
@@ -153,7 +153,7 @@ func TestChatHandler_EmptyBody(t *testing.T) {
 		bytes.NewReader(nil))
 	req.Header.Set("Content-Type", "application/json")
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatalf("app.Test: %v", err)
 	}

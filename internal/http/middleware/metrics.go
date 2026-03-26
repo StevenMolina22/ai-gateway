@@ -4,13 +4,13 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 	"github.com/stevenmolina22/ai-gateway/internal/observability"
 )
 
 // Metrics returns a middleware that records per-request metrics.
 func Metrics(m *observability.Metrics) fiber.Handler {
-	return func(c *fiber.Ctx) error {
+	return func(c fiber.Ctx) error {
 		start := time.Now()
 
 		err := c.Next()

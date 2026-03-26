@@ -3,7 +3,8 @@ package middleware
 import (
 	"strings"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
+	"github.com/gofiber/fiber/v3/middleware/requestid"
 	"github.com/stevenmolina22/ai-gateway/internal/types"
 )
 
@@ -15,7 +16,7 @@ func Auth(validKeys []string) fiber.Handler {
 		keySet[k] = struct{}{}
 	}
 
-	return func(c *fiber.Ctx) error {
+	return func(c fiber.Ctx) error {
 		header := c.Get("Authorization")
 		if !strings.HasPrefix(header, "Bearer ") {
 			return sendAuthError(c, "missing or malformed Authorization header")
@@ -35,8 +36,8 @@ func Auth(validKeys []string) fiber.Handler {
 	}
 }
 
-func sendAuthError(c *fiber.Ctx, message string) error {
-	requestID, _ := c.Locals("requestid").(string)
+func sendAuthError(c fiber.Ctx, message string) error {
+	requestID := requestid.FromContext(c)
 	gatewayErr := types.NewUnauthorizedError(message)
 	return c.Status(gatewayErr.HTTPStatus).JSON(types.ErrorEnvelope{
 		Error:     gatewayErr,

@@ -6,14 +6,14 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 	"github.com/stevenmolina22/ai-gateway/internal/types"
 )
 
 func setupAuthApp(keys []string) *fiber.App {
 	app := fiber.New()
 	app.Use(Auth(keys))
-	app.Get("/protected", func(c *fiber.Ctx) error {
+	app.Get("/protected", func(c fiber.Ctx) error {
 		return c.JSON(fiber.Map{"status": "ok"})
 	})
 	return app
@@ -25,7 +25,7 @@ func TestAuth_ValidKey(t *testing.T) {
 	req := httptest.NewRequest("GET", "/protected", nil)
 	req.Header.Set("Authorization", "Bearer key-1")
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatalf("app.Test: %v", err)
 	}
@@ -40,7 +40,7 @@ func TestAuth_SecondValidKey(t *testing.T) {
 	req := httptest.NewRequest("GET", "/protected", nil)
 	req.Header.Set("Authorization", "Bearer key-2")
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatalf("app.Test: %v", err)
 	}
@@ -55,7 +55,7 @@ func TestAuth_InvalidKey(t *testing.T) {
 	req := httptest.NewRequest("GET", "/protected", nil)
 	req.Header.Set("Authorization", "Bearer wrong-key")
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatalf("app.Test: %v", err)
 	}
@@ -77,7 +77,7 @@ func TestAuth_MissingHeader(t *testing.T) {
 	req := httptest.NewRequest("GET", "/protected", nil)
 	// No Authorization header
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatalf("app.Test: %v", err)
 	}
@@ -92,7 +92,7 @@ func TestAuth_MalformedHeader(t *testing.T) {
 	req := httptest.NewRequest("GET", "/protected", nil)
 	req.Header.Set("Authorization", "Basic dXNlcjpwYXNz")
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatalf("app.Test: %v", err)
 	}
@@ -107,7 +107,7 @@ func TestAuth_EmptyBearerToken(t *testing.T) {
 	req := httptest.NewRequest("GET", "/protected", nil)
 	req.Header.Set("Authorization", "Bearer ")
 
-	resp, err := app.Test(req, -1)
+	resp, err := app.Test(req, fiber.TestConfig{Timeout: 0})
 	if err != nil {
 		t.Fatalf("app.Test: %v", err)
 	}

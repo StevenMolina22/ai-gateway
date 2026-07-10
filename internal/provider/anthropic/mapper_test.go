@@ -3,7 +3,7 @@ package anthropic
 import (
 	"testing"
 
-	"github.com/stevenmolina22/ai-gateway/internal/types"
+	"github.com/stevenmolina22/gopher-gateway/internal/types"
 )
 
 // --- ToAnthropicRequest tests ---

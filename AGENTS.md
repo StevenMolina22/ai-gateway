@@ -2,7 +2,7 @@
 
 ## Scope
 
-- This file is for coding agents working in `ai-gateway`.
+- This file is for coding agents working in `gopher-gateway`.
 - The repository is a small Go service that exposes an OpenAI-compatible `POST /v1/chat/completions` endpoint.
 - Main entrypoint: `cmd/gateway/main.go`.
 - Core packages live under `internal/`.

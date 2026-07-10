@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v3"
-	"github.com/stevenmolina22/ai-gateway/internal/observability"
+	"github.com/stevenmolina22/gopher-gateway/internal/observability"
 )
 
 // Metrics returns a middleware that records per-request metrics.

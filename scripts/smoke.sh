@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Smoke test script for the AI Gateway.
+# Smoke test script for Gopher Gateway.
 # Requires the gateway to be running on $BASE_URL (default: http://localhost:8080)
 # and GATEWAY_KEY to be set.
 
@@ -29,7 +29,7 @@ check() {
   fi
 }
 
-echo "=== AI Gateway Smoke Tests ==="
+echo "=== Gopher Gateway Smoke Tests ==="
 echo "Target: $BASE_URL"
 echo ""
 

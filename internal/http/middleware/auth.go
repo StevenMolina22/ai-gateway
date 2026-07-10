@@ -5,7 +5,7 @@ import (
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/requestid"
-	"github.com/stevenmolina22/ai-gateway/internal/types"
+	"github.com/stevenmolina22/gopher-gateway/internal/types"
 )
 
 // Auth returns a middleware that validates the Authorization: Bearer <key>

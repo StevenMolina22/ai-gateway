@@ -1,4 +1,4 @@
-module github.com/stevenmolina22/ai-gateway
+module github.com/stevenmolina22/gopher-gateway
 
 go 1.25.6
 

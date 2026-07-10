@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stevenmolina22/ai-gateway/internal/types"
+	"github.com/stevenmolina22/gopher-gateway/internal/types"
 )
 
 func makeErrorBody(msg, errType, code string) []byte {

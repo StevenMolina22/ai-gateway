@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stevenmolina22/ai-gateway/internal/types"
+	"github.com/stevenmolina22/gopher-gateway/internal/types"
 )
 
 func ptr[T any](v T) *T { return &v }

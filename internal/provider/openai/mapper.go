@@ -1,7 +1,7 @@
 package openai
 
 import (
-	"github.com/stevenmolina22/ai-gateway/internal/types"
+	"github.com/stevenmolina22/gopher-gateway/internal/types"
 )
 
 // ToOpenAIRequest converts a gateway ChatCompletionRequest to an OpenAI Request.

@@ -3,9 +3,9 @@ package handlers
 import (
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/requestid"
-	"github.com/stevenmolina22/ai-gateway/internal/service"
-	"github.com/stevenmolina22/ai-gateway/internal/types"
-	"github.com/stevenmolina22/ai-gateway/internal/validation"
+	"github.com/stevenmolina22/gopher-gateway/internal/service"
+	"github.com/stevenmolina22/gopher-gateway/internal/types"
+	"github.com/stevenmolina22/gopher-gateway/internal/validation"
 )
 
 // ChatHandler handles chat completion requests.

@@ -7,13 +7,13 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v3"
-	"github.com/stevenmolina22/ai-gateway/internal/config"
-	"github.com/stevenmolina22/ai-gateway/internal/http/router"
-	"github.com/stevenmolina22/ai-gateway/internal/observability"
-	"github.com/stevenmolina22/ai-gateway/internal/provider"
-	"github.com/stevenmolina22/ai-gateway/internal/provider/anthropic"
-	"github.com/stevenmolina22/ai-gateway/internal/provider/openai"
-	"github.com/stevenmolina22/ai-gateway/internal/service"
+	"github.com/stevenmolina22/gopher-gateway/internal/config"
+	"github.com/stevenmolina22/gopher-gateway/internal/http/router"
+	"github.com/stevenmolina22/gopher-gateway/internal/observability"
+	"github.com/stevenmolina22/gopher-gateway/internal/provider"
+	"github.com/stevenmolina22/gopher-gateway/internal/provider/anthropic"
+	"github.com/stevenmolina22/gopher-gateway/internal/provider/openai"
+	"github.com/stevenmolina22/gopher-gateway/internal/service"
 )
 
 func main() {

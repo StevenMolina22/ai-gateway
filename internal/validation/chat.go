@@ -3,7 +3,7 @@ package validation
 import (
 	"fmt"
 
-	"github.com/stevenmolina22/ai-gateway/internal/types"
+	"github.com/stevenmolina22/gopher-gateway/internal/types"
 )
 
 var validRoles = map[string]struct{}{

@@ -3,7 +3,7 @@ package provider
 import (
 	"context"
 
-	"github.com/stevenmolina22/ai-gateway/internal/types"
+	"github.com/stevenmolina22/gopher-gateway/internal/types"
 )
 
 // Provider is the interface that all upstream AI provider adapters must implement.

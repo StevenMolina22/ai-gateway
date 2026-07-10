@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stevenmolina22/ai-gateway/internal/observability"
-	"github.com/stevenmolina22/ai-gateway/internal/types"
+	"github.com/stevenmolina22/gopher-gateway/internal/observability"
+	"github.com/stevenmolina22/gopher-gateway/internal/types"
 )
 
 // helper: create a valid gateway request

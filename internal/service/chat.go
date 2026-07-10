@@ -3,8 +3,8 @@ package service
 import (
 	"context"
 
-	"github.com/stevenmolina22/ai-gateway/internal/provider"
-	"github.com/stevenmolina22/ai-gateway/internal/types"
+	"github.com/stevenmolina22/gopher-gateway/internal/provider"
+	"github.com/stevenmolina22/gopher-gateway/internal/types"
 )
 
 // ChatService is the interface that the handler depends on.

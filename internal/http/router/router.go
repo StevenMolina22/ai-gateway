@@ -6,10 +6,10 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/requestid"
 	"github.com/gofiber/fiber/v3/middleware/timeout"
-	"github.com/stevenmolina22/ai-gateway/internal/http/handlers"
-	"github.com/stevenmolina22/ai-gateway/internal/http/middleware"
-	"github.com/stevenmolina22/ai-gateway/internal/observability"
-	"github.com/stevenmolina22/ai-gateway/internal/service"
+	"github.com/stevenmolina22/gopher-gateway/internal/http/handlers"
+	"github.com/stevenmolina22/gopher-gateway/internal/http/middleware"
+	"github.com/stevenmolina22/gopher-gateway/internal/observability"
+	"github.com/stevenmolina22/gopher-gateway/internal/service"
 )
 
 type Deps struct {

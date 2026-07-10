@@ -22,10 +22,10 @@ clean:
 	rm -rf bin/
 
 docker-build:
-	docker build -t ai-gateway .
+	docker build -t gopher-gateway .
 
 docker-run:
-	docker run --rm --env-file .env -p 8080:8080 ai-gateway
+	docker run --rm --env-file .env -p 8080:8080 gopher-gateway
 
 smoke:
 	./scripts/smoke.sh

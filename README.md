@@ -1,6 +1,6 @@
-# AI Gateway
+# Gopher Gateway
 
-A lightweight AI gateway written in Go that proxies chat completion requests through a single OpenAI-compatible endpoint. Swap upstream providers (OpenAI, Anthropic, OpenRouter, Ollama, etc.) without changing your client code.
+A lightweight Go gateway that proxies chat completion requests through a single OpenAI-compatible endpoint. Swap upstream providers (OpenAI, Anthropic, OpenRouter, Ollama, etc.) without changing your client code.
 
 ## Features
 
